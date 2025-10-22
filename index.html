@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Navrose earning app delivery </title><meta name="title" content="Navrose earning app delivery "><meta name="description" content="Update delivery boy "><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
+  "imports": {}
+}</script></head><body>
+
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Navrose Delivery</title>
+    
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-firestore.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #002f34;
+            --secondary-color: #4caf50;
+            --background-color: #f0f2f5;
+            --card-background: #ffffff;
+            --text-color: #333;
+            --text-color-light: #6c757d;
+            --border-color: #dee2e6;
+            --box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            --border-radius: 8px;
+            --danger-color: #dc3545;
+            --info-color: #17a2b8;
+            --warning-color: #ffc107;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            margin: 0;
+            background-color: var(--background-color);
+            color: var(--text-color);
+        }
+
+        .header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        .header h1 { margin: 0; font-size: 1.5rem; }
+        .header button { background: none; border: none; color: white; cursor: pointer; font-size: 1rem; }
+
+        .main-content { padding: 1rem; }
+        .tab-controls { display: flex; border-bottom: 2px solid var(--border-color); margin-bottom: 1rem; }
+        .tab-button {
+            flex: 1; text-align: center; padding: 1rem;
+            background: none; border: none; font-size: 1rem; font-weight: 600;
+            cursor: pointer; color: var(--text-color-light);
+            border-bottom: 3px solid transparent;
+            position: relative;
+        }
+        .tab-button.active { color: var(--primary-color); border-bottom-color: var(--primary-color); }
+        .job-count-badge {
+            position: absolute; top: 8px; right: 8px; background-color: var(--danger-color); color: white;
+            border-radius: 50%; width: 22px; height: 22px; font-size: 0.8rem;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+        }
+
+        .order-card {
+            background: var(--card-background);
+            border-radius: var(--border-radius);
+            box-shadow: var(--box-shadow);
+            margin-bottom: 1rem;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+        .order-card-header { padding: 1rem; border-bottom: 1px solid var(--border-color); background-color: #f8f9fa; }
+        .order-card-header h3 { margin: 0; font-size: 1.1rem; }
+        .order-card-header p { margin: 0.25rem 0 0; color: var(--text-color-light); font-size: 0.9rem; }
+        .order-card-body { padding: 1rem; }
+        .order-card-body strong { display: block; margin-bottom: 0.5rem; }
+        .order-items-list { list-style: none; padding: 0; margin: 0; font-size: 0.9rem; }
+        .order-card-footer { padding: 1rem; background-color: #f8f9fa; display: flex; gap: 0.5rem; flex-wrap: wrap; }
+
+        .btn {
+            padding: 0.6rem 1.2rem; border: none; border-radius: var(--border-radius);
+            font-weight: 600; cursor: pointer; transition: opacity 0.2s;
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            text-decoration: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        .btn-full { width: 100%; }
+        .btn-primary { background-color: var(--primary-color); color: white; }
+        .btn-secondary { background-color: var(--secondary-color); color: white; }
+        .btn-info { background-color: var(--info-color); color: white; }
+        .btn-whatsapp { background-color: #25D366; color: white; }
+        .btn:disabled { background-color: #6c757d; cursor: not-allowed; opacity: 0.7; }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem; border-radius: 1rem; font-size: 0.8rem;
+            font-weight: bold; color: white; text-transform: capitalize;
+            background-color: var(--text-color-light);
+        }
+        .status-confirmed, .status-preparing { background-color: var(--warning-color); color: var(--text-color); }
+        .status-assigned { background-color: var(--info-color); }
+        .status-out-for-delivery { background-color: #fd7e14; }
+        .status-delivered { background-color: var(--secondary-color); }
+        
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); display: flex; justify-content: center; align-items: center; z-index: 1500;
+        }
+        .modal-content {
+            background: var(--card-background); padding: 2.5rem; border-radius: var(--border-radius);
+            width: 90%; max-width: 400px; text-align: center;
+        }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group input { width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: var(--border-radius); box-sizing: border-box; }
+        
+        .loading-container { display: flex; justify-content: center; align-items: center; height: 80vh; flex-direction: column; gap: 1rem; color: var(--primary-color); }
+        .spinner { border: 5px solid rgba(0, 47, 52, 0.1); width: 50px; height: 50px; border-radius: 50%; border-left-color: var(--primary-color); animation: spin 1s ease infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    </style>
+
+
+    <div id="root"></div>
+    <script type="text/babel" data-presets="react">
+        const { useState, useEffect, useMemo } = React;
+
+        // --- FIREBASE SETUP ---
+        const firebaseConfig = {
+          apiKey: "AIzaSyBujn2I22eC_t2sUA-ViStOmVL1nMZ3Lxo",
+          authDomain: "navrose-earning.firebaseapp.com",
+          projectId: "navrose-earning",
+          storageBucket: "navrose-earning.firebasestorage.app",
+          messagingSenderId: "864112302885",
+          appId: "1:864112302885:web:267c420e9ee34d7f4718cc"
+        };
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const db = firebase.firestore();
+
+        // --- COMPONENTS ---
+        const LoadingSpinner = () => (
+            <div className="loading-container">
+                <div className="spinner"></div>
+                <p>Loading...</p>
+            </div>
+        );
+
+        const LoginPage = ({ onLoginSuccess }) => {
+            const [name, setName] = useState('');
+            const [mobile, setMobile] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleLogin = async () => {
+                if (name.trim().length < 3 || mobile.length !== 10 || !/^\d{10}$/.test(mobile)) {
+                    alert('Please enter a valid name and 10-digit mobile number.');
+                    return;
+                }
+                setLoading(true);
+                const phoneNumber = `+91${mobile}`;
+                try {
+                    const userDoc = await db.collection('deliveryBoys').doc(phoneNumber).get();
+                    let userData = { name, mobile: phoneNumber };
+                    if (!userDoc.exists) {
+                        await db.collection('deliveryBoys').doc(phoneNumber).set({ name, createdAt: firebase.firestore.FieldValue.serverTimestamp() });
+                    } else {
+                        userData = { ...userDoc.data(), mobile: phoneNumber };
+                    }
+                    onLoginSuccess(userData);
+                } catch (err) {
+                    console.error(err);
+                    alert('An error occurred. Please try again.');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="modal-overlay">
+                    <div className="modal-content">
+                        <h2>Navrose Delivery Login</h2>
+                        <div className="form-group">
+                            <input type="text" value={name} onChange={(e) => setName(e.target.value)} placeholder="Enter your name" />
+                        </div>
+                        <div className="form-group">
+                            <input type="tel" value={mobile} onChange={(e) => setMobile(e.target.value)} placeholder="Enter 10-digit mobile number" maxLength={10} />
+                        </div>
+                        <button className="btn btn-primary btn-full" onClick={handleLogin} disabled={loading}>
+                            {loading ? 'Logging in...' : 'Login'}
+                        </button>
+                    </div>
+                </div>
+            );
+        };
+        
+        const OrderCard = ({ order, onAccept, onUpdateStatus, isMyDelivery }) => {
+            const phoneNumber = order.user ? order.user.replace('+', '') : '';
+
+            const handleStatusChange = (newStatus) => {
+                const confirmed = confirm(`Are you sure you want to mark this order as '${newStatus}'?`);
+                if (confirmed) {
+                    onUpdateStatus(order.id, newStatus, order.type);
+                }
+            };
+
+            return (
+                <div className="order-card">
+                    <div className="order-card-header">
+                        <h3>{order.type === 'kitchen' ? 'Kitchen Order' : 'Marketplace Order'}</h3>
+                        <p>Order ID: {order.id.substring(0, 8).toUpperCase()}</p>
+                    </div>
+                    <div className="order-card-body">
+                        <strong>Customer:</strong> {order.userName}
+                        <strong>Items:</strong>
+                        <ul className="order-items-list">
+                            {(order.items || []).map((item, i) => (
+                                <li key={i}>{item.title} x {item.quantity}</li>
+                            ))}
+                        </ul>
+                         {isMyDelivery && <p style={{marginTop: '1rem'}}><strong>Status:</strong> <span className={`status-badge status-${order.status}`}>{order.status}</span></p>}
+                    </div>
+                    <div className="order-card-footer">
+                        {isMyDelivery ? (
+                            <>
+                                <a href={`tel:${phoneNumber}`} className="btn btn-info">Call Customer</a>
+                                <a href={`https://www.google.com/maps/search/?api=1&query=India`} target="_blank" rel="noopener noreferrer" className="btn btn-info">View on Map</a>
+                                {order.status === 'assigned' && <button className="btn btn-secondary" onClick={() => handleStatusChange('out-for-delivery')}>Start Delivery</button>}
+                                {order.status === 'out-for-delivery' && <button className="btn btn-secondary" onClick={() => handleStatusChange('delivered')}>Hand Over to Customer</button>}
+                            </>
+                        ) : (
+                            <button className="btn btn-secondary btn-full" onClick={() => onAccept(order.id, order.type)}>Accept Job</button>
+                        )}
+                    </div>
+                </div>
+            );
+        };
+
+
+        const App = () => {
+            const [currentUser, setCurrentUser] = useState(null);
+            const [loading, setLoading] = useState(true);
+            const [activeView, setActiveView] = useState('available'); // 'available' or 'mine'
+            const [availableJobs, setAvailableJobs] = useState([]);
+            const [myDeliveries, setMyDeliveries] = useState([]);
+
+            useEffect(() => {
+                const storedUser = localStorage.getItem('navroseDeliveryUser');
+                if (storedUser) {
+                    setCurrentUser(JSON.parse(storedUser));
+                }
+                setLoading(false);
+            }, []);
+
+            useEffect(() => {
+                if (!currentUser) return;
+
+                const fetchAvailable = (collectionName, type) => 
+                    db.collection(collectionName).where('status', 'in', ['confirmed', 'preparing']).onSnapshot(snap => {
+                        const newJobs = snap.docs.map(doc => ({ id: doc.id, ...doc.data(), type }));
+                        setAvailableJobs(prev => [...prev.filter(j => j.type !== type), ...newJobs]);
+                    });
+                
+                const fetchMine = (collectionName, type) =>
+                    db.collection(collectionName).where('deliveryBoy.mobile', '==', currentUser.mobile).where('status', 'in', ['assigned', 'out-for-delivery']).onSnapshot(snap => {
+                        const myJobs = snap.docs.map(doc => ({ id: doc.id, ...doc.data(), type }));
+                        setMyDeliveries(prev => [...prev.filter(j => j.type !== type), ...myJobs]);
+                    });
+
+                const unsubAvailableKitchen = fetchAvailable('kitchenOrders', 'kitchen');
+                const unsubAvailableMarketplace = fetchAvailable('marketplaceOrders', 'marketplace');
+                const unsubMyKitchen = fetchMine('kitchenOrders', 'kitchen');
+                const unsubMyMarketplace = fetchMine('marketplaceOrders', 'marketplace');
+                
+                return () => {
+                    unsubAvailableKitchen();
+                    unsubAvailableMarketplace();
+                    unsubMyKitchen();
+                    unsubMyMarketplace();
+                };
+            }, [currentUser]);
+            
+            const handleLoginSuccess = (user) => {
+                localStorage.setItem('navroseDeliveryUser', JSON.stringify(user));
+                setCurrentUser(user);
+            };
+
+            const handleLogout = () => {
+                localStorage.removeItem('navroseDeliveryUser');
+                setCurrentUser(null);
+            };
+            
+            const handleAcceptJob = async (orderId, type) => {
+                const collectionName = type === 'kitchen' ? 'kitchenOrders' : 'marketplaceOrders';
+                const orderRef = db.collection(collectionName).doc(orderId);
+                try {
+                    await orderRef.update({
+                        status: 'assigned',
+                        deliveryBoy: { name: currentUser.name, mobile: currentUser.mobile }
+                    });
+                     // Notify admin
+                    await db.collection('notifications').add({
+                        isAdminNotification: true,
+                        message: `Delivery boy ${currentUser.name} has accepted order #${orderId.substring(0,8)}.`,
+                        link: 'deliveryManagement',
+                        read: false,
+                        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                    alert('Job accepted!');
+                } catch (error) {
+                    console.error("Error accepting job:", error);
+                    alert("Failed to accept job. It might have been taken by someone else.");
+                }
+            };
+            
+            const handleUpdateStatus = async (orderId, newStatus, type) => {
+                const collectionName = type === 'kitchen' ? 'kitchenOrders' : 'marketplaceOrders';
+                const orderRef = db.collection(collectionName).doc(orderId);
+                try {
+                    await orderRef.update({ status: newStatus });
+                    
+                    const orderDoc = await orderRef.get();
+                    const userId = orderDoc.data().user;
+                    
+                    // Notify customer
+                    if (newStatus === 'out-for-delivery' && userId) {
+                        await db.collection('notifications').add({
+                            userId,
+                            message: `Your order #${orderId.substring(0,8)} is out for delivery!`,
+                            link: 'myOrders',
+                            read: false,
+                            createdAt: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                    }
+                    
+                    alert(`Status updated to ${newStatus}.`);
+                } catch (error) {
+                    console.error("Error updating status:", error);
+                    alert("Failed to update status.");
+                }
+            };
+
+
+            if (loading) return <LoadingSpinner />;
+            if (!currentUser) return <LoginPage onLoginSuccess={handleLoginSuccess} />;
+
+            return (
+                <div>
+                    <header className="header">
+                        <h1>Hi, {currentUser.name}</h1>
+                        <button onClick={handleLogout}>Logout</button>
+                    </header>
+                    <main className="main-content">
+                        <div className="tab-controls">
+                            <button className={`tab-button ${activeView === 'available' ? 'active' : ''}`} onClick={() => setActiveView('available')}>
+                                Available for Pickup
+                                {availableJobs.length > 0 && <span className="job-count-badge">{availableJobs.length}</span>}
+                            </button>
+                            <button className={`tab-button ${activeView === 'mine' ? 'active' : ''}`} onClick={() => setActiveView('mine')}>
+                                My Deliveries
+                                {myDeliveries.length > 0 && <span className="job-count-badge">{myDeliveries.length}</span>}
+                            </button>
+                        </div>
+
+                        {activeView === 'available' && (
+                            <div>
+                                {availableJobs.length > 0 ? (
+                                    availableJobs.map(order => <OrderCard key={order.id} order={order} onAccept={handleAcceptJob} />)
+                                ) : (
+                                    <p style={{textAlign: 'center', marginTop: '2rem'}}>No new jobs available. Check back soon!</p>
+                                )}
+                            </div>
+                        )}
+
+                        {activeView === 'mine' && (
+                             <div>
+                                {myDeliveries.length > 0 ? (
+                                    myDeliveries.map(order => <OrderCard key={order.id} order={order} onUpdateStatus={handleUpdateStatus} isMyDelivery={true} />)
+                                ) : (
+                                    <p style={{textAlign: 'center', marginTop: '2rem'}}>You have no active deliveries.</p>
+                                )}
+                            </div>
+                        )}
+                    </main>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+
+
+<script src="./script.js"></script></body></html>
