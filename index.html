@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Navrose earning app delivery </title><meta name="title" content="Navrose earning app delivery "><meta name="description" content="Update delivery boy "><meta charset="UTF-8">
+<html lang="en" class=""><head><script>window.livecodes = window.livecodes || {};</script><title>Navrose earning delivery boy ver3</title><meta name="title" content="Navrose earning delivery boy ver3"><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="stylesheet" href="./style.css"><script src="https://cdn.jsdelivr.net/npm/es-module-shims@1.10.0/dist/es-module-shims.js" async=""></script><script type="importmap">{
   "imports": {}
 }</script></head><body>
+
 
 
     <meta charset="UTF-8">
@@ -128,7 +129,7 @@
 
     <div id="root"></div>
     <script type="text/babel" data-presets="react">
-        const { useState, useEffect, useMemo } = React;
+        const { useState, useEffect, useMemo, useRef } = React;
 
         // --- FIREBASE SETUP ---
         const firebaseConfig = {
@@ -248,6 +249,7 @@
             const [activeView, setActiveView] = useState('available'); // 'available' or 'mine'
             const [availableJobs, setAvailableJobs] = useState([]);
             const [myDeliveries, setMyDeliveries] = useState([]);
+            const watchIdRef = useRef({});
 
             useEffect(() => {
                 const storedUser = localStorage.getItem('navroseDeliveryUser');
@@ -255,6 +257,11 @@
                     setCurrentUser(JSON.parse(storedUser));
                 }
                 setLoading(false);
+
+                // Cleanup effect for when the component unmounts (e.g., page refresh or close)
+                return () => {
+                    Object.values(watchIdRef.current).forEach(id => navigator.geolocation.clearWatch(id));
+                };
             }, []);
 
             useEffect(() => {
@@ -291,6 +298,10 @@
             };
 
             const handleLogout = () => {
+                // Clear all active geolocation watches before logging out
+                Object.values(watchIdRef.current).forEach(id => navigator.geolocation.clearWatch(id));
+                watchIdRef.current = {};
+                
                 localStorage.removeItem('navroseDeliveryUser');
                 setCurrentUser(null);
             };
@@ -323,7 +334,41 @@
                 const orderRef = db.collection(collectionName).doc(orderId);
                 try {
                     await orderRef.update({ status: newStatus });
-                    
+
+                    // Start or stop location tracking
+                    if (newStatus === 'out-for-delivery') {
+                        if (navigator.geolocation) {
+                            const watchId = navigator.geolocation.watchPosition(
+                                (position) => {
+                                    const { latitude, longitude } = position.coords;
+                                    orderRef.update({
+                                        deliveryBoyLocation: new firebase.firestore.GeoPoint(latitude, longitude)
+                                    }).catch(err => console.error("Failed to update location:", err));
+                                },
+                                (error) => {
+                                    console.error("Geolocation error:", error);
+                                    alert("Could not get your location. Please enable location services.");
+                                    if (watchIdRef.current[orderId]) {
+                                        navigator.geolocation.clearWatch(watchIdRef.current[orderId]);
+                                        delete watchIdRef.current[orderId];
+                                    }
+                                },
+                                { enableHighAccuracy: true, timeout: 20000, maximumAge: 10000 }
+                            );
+                            watchIdRef.current[orderId] = watchId;
+                        } else {
+                            alert("Geolocation is not supported by this browser.");
+                        }
+                    } else if (newStatus === 'delivered' || newStatus === 'cancelled') {
+                        if (watchIdRef.current[orderId]) {
+                            navigator.geolocation.clearWatch(watchIdRef.current[orderId]);
+                            delete watchIdRef.current[orderId];
+                            orderRef.update({
+                                deliveryBoyLocation: firebase.firestore.FieldValue.delete()
+                            });
+                        }
+                    }
+
                     const orderDoc = await orderRef.get();
                     const userId = orderDoc.data().user;
                     
@@ -394,6 +439,5 @@
         const root = ReactDOM.createRoot(document.getElementById('root'));
         root.render(<App />);
     </script>
-
 
 <script src="./script.js"></script></body></html>
